@@ -1,0 +1,18 @@
+name: Build EXE
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          Install-Module ps2exe -RequiredVersion 1.0.15 -Force -Scope CurrentUser
+          Invoke-PS2EXE .\MC-ScreenShare.ps1 .\MC-ScreenShare.exe -requireAdmin
+                   gh release upload $env:GITHUB_REF_NAME MC-ScreenShare.exe --clobber
